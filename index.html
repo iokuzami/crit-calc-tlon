@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damage Calculator Hub</title>
+
+<style>
+body {
+    background: #f4f4f4;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+    color: #222;
+}
+
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.container {
+    background: white;
+    width: 420px;
+    max-width: 95%;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    width: 70%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #333;
+    color: white;
+    cursor: pointer;
+}
+
+.section {
+    margin-top: 10px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-left: 4px solid #333;
+    text-align: left;
+    border-radius: 6px;
+}
+
+/* TOOLTIP ICON */
+.tooltip-icon {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-block;
+    padding: 4px 8px;
+    width: auto;
+    cursor: pointer;
+}
+
+/* TOOLTIP BOX */
+#explainBox {
+    font-size: 12px;
+    padding: 6px;
+    line-height: 1.4;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="container">
+
+    <h2>⚔️ Crit Damage Calculator</h2>
+
+    <!-- ONLY ❓ ICON -->
+    <div class="tooltip-icon">
+        <b onclick="toggleExplain()">❓</b>
+    </div>
+
+    <!-- TOOLTIP CONTENT (UPDATED - "How it works" removed) -->
+    <div class="section" id="explainBox" style="display:none;">
+
+        • Normal Damage Dealt = base hit (neither crit nor blocked)<br>
+        • Crit Damage Dealt = 150% of Normal Damage if you trigger CRIT<br>
+        • Additional Crit Damage % + 150% of Normal Damage = Final damage
+
+    </div>
+
+    <input type="number" id="normal"
+        placeholder="Normal Damage Dealt (Neither Crit Nor Blocked)"
+        oninput="lockInputs()">
+
+    <div>OR</div>
+
+    <input type="number" id="crit"
+        placeholder="Crit Damage Dealt (150% of Normal Damage)"
+        oninput="lockInputs()">
+
+    <input type="number" id="bonusForward" placeholder="Additional Crit Damage %">
+
+    <button onclick="calcForward()">Calculate</button>
+
+    <div id="resultForward"></div>
+</div>
+
+</div>
+
+<script>
+
+function toggleExplain() {
+    let box = document.getElementById("explainBox");
+
+    if (box.style.display === "none") {
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+}
+
+function lockInputs() {
+
+    let normal = document.getElementById("normal").value;
+    let crit = document.getElementById("crit").value;
+
+    if (normal.length > 0) {
+        document.getElementById("crit").disabled = true;
+    } else {
+        document.getElementById("crit").disabled = false;
+    }
+
+    if (crit.length > 0) {
+        document.getElementById("normal").disabled = true;
+    } else {
+        document.getElementById("normal").disabled = false;
+    }
+}
+
+function calcForward() {
+
+    let normal = parseFloat(document.getElementById("normal").value);
+    let crit = parseFloat(document.getElementById("crit").value);
+    let bonus = parseFloat(document.getElementById("bonusForward").value) || 0;
+
+    let output = "";
+
+    if (!isNaN(normal) && normal > 0) {
+
+        let base = normal * 1.5;
+        let total = 150 + bonus;
+        let final = normal * (total / 100);
+
+        output = `
+        <div class="section">
+            <b>Step 1:</b> Current Crit Damage (150% of Normal Damage)<br>
+            ${base.toFixed(2)}
+        </div>
+
+        <div class="section">
+            <b>Step 2:</b> Total Crit Damage %<br>
+            150% + ${bonus.toFixed(2)}% = <b>${total.toFixed(2)}%</b>
+        </div>
+
+        <div class="section">
+            <b>Step 3:</b> Final Crit Damage<br>
+            ${normal.toFixed(2)} × (${total.toFixed(2)}% ÷ 100) = <b>${final.toFixed(2)}</b>
+        </div>
+        `;
+    }
+
+    else if (!isNaN(crit) && crit > 0) {
+
+        let normalCalc = crit / 1.5;
+        let total = 150 + bonus;
+        let final = normalCalc * (total / 100);
+
+        let step1 = "";
+
+        if (crit > 0) {
+            step1 = `
+            <div class="section">
+                <b>Step 1:</b> Reverse Current Crit Damage (Normal Damage)<br>
+                ${(crit / 1.5).toFixed(2)}
+            </div>
+            `;
+        }
+
+        output = `
+        ${step1}
+
+        <div class="section">
+            <b>Step 2:</b> Total Crit Damage %<br>
+            150% + ${bonus.toFixed(2)}% = <b>${total.toFixed(2)}%</b>
+        </div>
+
+        <div class="section">
+            <b>Step 3:</b> Final Crit Damage<br>
+            ${normalCalc.toFixed(2)} × (${total.toFixed(2)}% ÷ 100) = <b>${final.toFixed(2)}</b>
+        </div>
+        `;
+    }
+
+    document.getElementById("resultForward").innerHTML = output;
+}
+
+</script>
+
+</body>
+</html>
